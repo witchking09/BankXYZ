@@ -1,0 +1,29 @@
+@BankXYZ_HostAddress = https://localhost:7071
+
+POST {{BankXYZ_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "id": 1,
+  "firstname": "Caner",
+  "lastname": "Öner",
+  "password": "12345"
+}
+
+###
+
+POST {{BankXYZ_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "id": 2,
+  "firstname": "hjgsdfg",
+  "lastname": "skdfjsd",
+  "password": "7653745"
+}
+
+###
+
+GET {{BankXYZ_HostAddress}}/api/users
+
+###
