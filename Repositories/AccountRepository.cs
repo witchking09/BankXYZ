@@ -32,6 +32,7 @@ namespace BankXYZ.Repositories
         public async Task<bool> RemoveAccount(Account account)
         {
             _context.Accounts.Remove(account);
+            await _context.SaveChangesAsync();
             return true;
         }
 

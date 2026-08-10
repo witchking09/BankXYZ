@@ -31,6 +31,7 @@ namespace BankXYZ.Repositories
         public async Task<bool> RemoveTransaction(Transaction transaction)
         {
             _context.Transactions.Remove(transaction);
+            await _context.SaveChangesAsync();
             return true;
         }
 

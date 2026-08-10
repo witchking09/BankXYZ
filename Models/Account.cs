@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace BankXYZ.Models;
+﻿namespace BankXYZ.Models;
 
 public class Account
 {

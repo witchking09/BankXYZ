@@ -10,11 +10,9 @@ namespace BankXYZ.Controllers;
 public class AccountController : ControllerBase
 {
     private readonly IAccountService _service;
-    private readonly HttpClient _httpClient;
-    public AccountController(IAccountService service, HttpClient httpClient)
+    public AccountController(IAccountService service)
     {
         _service = service;
-        _httpClient = httpClient;
     }
 
     // GET: api/Transaction
@@ -65,10 +63,7 @@ public class AccountController : ControllerBase
     public async Task<ActionResult<Account>> PostAccount(Account account)
     {
         _service.Add(account);
-        await _httpClient.PostAsJsonAsync(
-             "https://localhost:7071/",
-             account);
-
+        await _service.Add(account);
         return CreatedAtAction("GetAccount", new { id = account.accountID }, account);
     }
 

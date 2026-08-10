@@ -1,17 +1,16 @@
 using BankXYZ.Interfaces;
 using BankXYZ.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 [Route("api/[controller]")]
 [ApiController]
 public class UsersController : ControllerBase
 {
     private readonly IUserService _service;
-    private readonly HttpClient _httpClient;
-    public UsersController(IUserService service, HttpClient httpClient)
+    public UsersController(IUserService service)
     {
         _service = service;
-        _httpClient = httpClient;
     }
 
     // GET: api/User
@@ -61,12 +60,8 @@ public class UsersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<User>> PostUser(User user)
     {
-        _service.Add(user);
-        await _httpClient.PostAsJsonAsync(
-             "https://localhost:7071/",
-             user);
-
-        return CreatedAtAction("GetUser", new { id = user.userID }, user);
+        await _service.Add(user);
+        return CreatedAtAction(nameof(GetUser), new { id = user.userID }, user);
     }
 
     // DELETE: api/User/5

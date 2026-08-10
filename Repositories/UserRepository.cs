@@ -19,7 +19,7 @@ namespace BankXYZ.Repositories
             return await _context.Users.ToListAsync();
         }
 
-        public async Task<User> FindAsync(int id)
+        public async Task<User?> FindAsync(int id)
         {
             return await _context.Users.FindAsync(id);
         }
@@ -33,12 +33,13 @@ namespace BankXYZ.Repositories
         public async Task<bool> RemoveUser(User user)
         {
             _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> UpdateUser(User user)
         {
-            var existing = await _context.Transactions
+            var existing = await _context.Users
                 .FindAsync(user.userID);
 
             if (existing == null)

@@ -7,11 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 public class TransactionsController : ControllerBase
 {
     private readonly ITransactionService _service;
-    private readonly HttpClient _httpClient;
-    public TransactionsController(ITransactionService service, HttpClient httpClient)
+    public TransactionsController(ITransactionService service)
     {
         _service = service;
-        _httpClient = httpClient;
     }
 
     // GET: api/Transaction
@@ -62,10 +60,7 @@ public class TransactionsController : ControllerBase
     public async Task<ActionResult<Transaction>> PostTransaction(Transaction transaction)
     {
         _service.Add(transaction);
-        await _httpClient.PostAsJsonAsync(
-             "https://localhost:7071/",
-             transaction);
-
+        await _service.Add(transaction);
         return CreatedAtAction("GetTransaction", new { id = transaction.transactionID }, transaction);
     }
 
