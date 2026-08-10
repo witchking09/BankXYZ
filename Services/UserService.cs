@@ -1,47 +1,51 @@
-﻿using System;
-using BankXYZ.Models;
+﻿using BankXYZ.Models;
+using BankXYZ.Interfaces;
 
 namespace BankXYZ.Services;
 
-public static class UserService
+public class UserService : IUserService
 {
-	static List<User> users { get; }
-	static int nextID = 3;
-
-	static UserService()
+    private readonly IUserRepository _repository;
+	public UserService(IUserRepository repository)
 	{
-		users = new List<User>
-		{
-			new User {userID = 1, firstname = "Caner", lastname = "Öner", password = "12345"},
-			new User {userID = 2, firstname = "JDghdfkn", lastname = "LMKlkgdfg", password = "12345"}
-		};
+        _repository = repository;
 	}
 
-    public static List<User> GetAll() => users;
-
-    public static User? Get(int id) => users.FirstOrDefault(u => u.userID == id);
-
-    public static void Add(User user)
+    public async Task<IEnumerable<User>> GetAllUsers()
     {
-        user.userID = nextID++;
-        users.Add(user);
+        var transactions = await _repository.GetAllAsync();
+        return transactions;
     }
 
-    public static void Delete(int id)
+    public async Task<User> GetUser(int id)
     {
-        var user = Get(id);
-        if (user is null)
-            return;
-
-        users.Remove(user);
+        var user = await _repository.FindAsync(id);
+        return user;
     }
 
-    public static void Update(User user)
+    public async Task Add(User user)
     {
-        var index = users.FindIndex(u => u.userID == user.userID);
-        if (index == -1)
-            return;
-        users[index] = user;
+        await _repository.AddUser(user);
     }
 
+    public async Task<bool> Delete(int id)
+    {
+        var user = await _repository.FindAsync(id);
+        if (user == null)
+        {
+            return false;
+        }
+
+        return await _repository.RemoveUser(user);
+    }
+
+    public async Task<bool> Update(int id, User user)
+    {
+        if (id != user.userID)
+        {
+            return false;
+        }
+
+        return await _repository.UpdateUser(user);
+    }
 }

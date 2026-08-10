@@ -1,46 +1,53 @@
-﻿using System;
+﻿using BankXYZ.Interfaces;
 using BankXYZ.Models;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace BankXYZ.Services;
 
-public class TransactionService
+public class TransactionService : ITransactionService
 {
-    static List<Transaction> transactions { get; }
-    static int nextID = 3;
+    private readonly ITransactionRepository _repository;
 
-    static TransactionService()
+    public TransactionService(ITransactionRepository repository)
     {
-        transactions = new List<Transaction>
+        _repository = repository;
+    }
+
+    public async Task<IEnumerable<Transaction>> GetAllTransactions()
+    {
+        var transactions = await _repository.GetAllAsync();
+        return transactions;
+    }
+
+    public async Task<Transaction> GetTransaction(int id)
+    {
+        var transaction = await _repository.FindAsync(id);
+        return transaction;
+    }
+
+    public async Task Add(Transaction transaction)
+    {
+       await _repository.AddTransaction(transaction);
+    }
+
+    public async Task<bool> Delete(int id)
+    {
+      var transaction = await _repository.FindAsync(id);
+      if (transaction == null)
+       {
+        return false;
+       }
+
+      return await _repository.RemoveTransaction(transaction);
+    }
+
+    public async Task<bool> Update(int id, Transaction transaction)
+    {
+        if (id != transaction.transactionID)
         {
-        };
-    }
+            return false;
+        }
 
-    public static List<Transaction> GetAll() => transactions;
-
-    public static Transaction? Get(int id) => transactions.FirstOrDefault(t => t.transactionID == id);
-
-    public static void Add(Transaction transaction)
-    {
-        transaction.transactionID = nextID++;
-        transactions.Add(transaction);
-    }
-
-    public static void Delete(int id)
-    {
-        var transaction = Get(id);
-        if (transaction is null)
-            return;
-
-        transactions.Remove(transaction);
-    }
-
-    public static void Update(Transaction transaction)
-    {
-        var index = transactions.FindIndex(t => t.transactionID == transaction.transactionID);
-        if (index == -1)
-            return;
-        transactions[index] = transaction;
+        return await _repository.UpdateTransaction(transaction);
     }
 
     /* public bool hasSufficientFunds(int accountID, double amount) { return Account.balance >= amount; } */

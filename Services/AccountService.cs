@@ -1,51 +1,56 @@
-﻿using System;
+﻿using BankXYZ.Interfaces;
 using BankXYZ.Models;
-using MySqlConnector;
 
 namespace BankXYZ.Services;
 
-public static class AccountService
+public class AccountService : IAccountService
 {
-	static List<Account> accounts { get; }
-	static int nextID = 3;
+    private readonly IAccountRepository _repository;
 
-	static AccountService()
-	{
-		accounts = new List<Account>
-		{
-			new Account { accountID = 1, account_name = "Savings", balance = 5000 },
-			new Account { accountID = 2, account_name = "sshdgdnkf", balance = 1000000000}
-		};
-	}
+    public AccountService(IAccountRepository repository)
+    {
+        _repository = repository;
+    }
 
-	public static List<Account> GetAll() => accounts;
-	public static Account? Get(int id) => accounts.FirstOrDefault(a => a.accountID == id);
+    public async Task<IEnumerable<Account>> GetAllAccounts()
+    {
+        var accounts = await _repository.GetAllAsync();
+        return accounts;
+    }
 
-	public static void Add(Account account)
-	{
-		account.accountID = nextID++;
-		accounts.Add(account);
-	}
+    public async Task<Account> GetAccount(int id)
+    {
+        var account = await _repository.FindAsync(id);
+        return account;
+    }
 
-	public static void Delete(int id)
-	{
-		var account = Get(id);
-		if (account is null) ;
-		return;
+    public async Task Add(Account account)
+    {
+        await _repository.AddAccount(account);
+    }
 
-		accounts.Remove(account);
-	}
+    public async Task<bool> Delete(int id)
+    {
+        var account = await _repository.FindAsync(id);
+        if (account == null)
+        {
+            return false;
+        }
 
-	public static void Update(Account account)
-	{
-		var index = accounts.FindIndex(a => a.accountID == account.accountID);
-		if (index == -1)
-			return;
+        return await _repository.RemoveAccount(account);
+    }
 
-		accounts[index] = account;
-	}
+    public async Task<bool> Update(int id, Account account)
+    {
+        if (id != account.accountID)
+        {
+            return false;
+        }
 
-	/* public static void deposit(double amount)
+        return await _repository.UpdateAccount(account);
+    }
+
+    /* public static void deposit(double amount)
 	{
 		balance = balance + amount;
 	}

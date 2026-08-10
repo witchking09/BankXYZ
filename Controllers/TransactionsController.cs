@@ -1,30 +1,32 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using BankXYZ.Interfaces;
 using BankXYZ.Models;
-using BankXYZ.Data;
+using Microsoft.AspNetCore.Mvc;
 
 [Route("api/[controller]")]
 [ApiController]
 public class TransactionsController : ControllerBase
 {
-    private readonly BankContext _context;
-    public TransactionsController(BankContext context)
+    private readonly ITransactionService _service;
+    private readonly HttpClient _httpClient;
+    public TransactionsController(ITransactionService service, HttpClient httpClient)
     {
-        _context = context;
+        _service = service;
+        _httpClient = httpClient;
     }
 
     // GET: api/Transaction
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Transaction>>> GetTransaction()
     {
-        return await _context.Transactions.ToListAsync();
+        var transactions = await _service.GetAllTransactions();
+        return Ok(transactions);
     }
 
     // GET: api/Transaction/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Transaction>> GetTransaction(int id)
     {
-        var transaction = await _context.Transactions.FindAsync(id);
+        var transaction = await _service.GetTransaction(id);
 
         if (transaction == null)
         {
@@ -37,29 +39,18 @@ public class TransactionsController : ControllerBase
     // PUT: api/Transaction/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTransaction(int? id, Transaction transaction)
+    public async Task<IActionResult> PutTransaction(int id, Transaction transaction)
     {
         if (id != transaction.transactionID)
         {
             return BadRequest();
         }
 
-        _context.Entry(transaction).State = EntityState.Modified;
+        var updated = await _service.Update(id, transaction);
 
-        try
+        if (!updated)
         {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!TransactionExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            return NotFound();
         }
 
         return NoContent();
@@ -70,30 +61,20 @@ public class TransactionsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Transaction>> PostTransaction(Transaction transaction)
     {
-        _context.Transactions.Add(transaction);
-        await _context.SaveChangesAsync();
+        _service.Add(transaction);
+        await _httpClient.PostAsJsonAsync(
+             "https://localhost:7071/",
+             transaction);
 
         return CreatedAtAction("GetTransaction", new { id = transaction.transactionID }, transaction);
     }
 
     // DELETE: api/Transaction/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteTransaction(int? id)
+    public async Task<IActionResult> DeleteTransaction(int id)
     {
-        var transaction = await _context.Transactions.FindAsync(id);
-        if (transaction == null)
-        {
-            return NotFound();
-        }
-
-        _context.Transactions.Remove(transaction);
-        await _context.SaveChangesAsync();
+        await _service.Delete(id);
 
         return NoContent();
-    }
-
-    private bool TransactionExists(int? id)
-    {
-        return _context.Transactions.Any(e => e.transactionID == id);
     }
 }
